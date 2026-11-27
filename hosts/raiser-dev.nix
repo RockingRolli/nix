@@ -1,6 +1,6 @@
 { config, pkgs, lib, ... }:
 
-# Dev VM on the Incus cluster (raiser's tofu/, project playground). Fully
+# raiser dev VM on the Incus cluster (raiser's tofu/, project playground). Fully
 # disposable: everything comes from this flake, checkouts get cloned again.
 
 {
@@ -10,7 +10,7 @@
     ../modules/virtualisation/podman.nix
   ];
 
-  networking.hostName = "incus-dev";
+  networking.hostName = "raiser-dev";
 
   home-manager.users.rvo.imports = [
     ../home/common.nix
