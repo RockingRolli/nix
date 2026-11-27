@@ -61,5 +61,13 @@
     ../home/dotfiles.nix
   ];
 
+  # opentofu for infrastructure code, the incus CLI for remote incus servers;
+  # moonlight streams from a Sunshine host.
+  home-manager.users.rvo.home.packages = with pkgs; [
+    opentofu
+    moonlight-qt
+    incus.client   # CLI only, no daemon
+  ];
+
   system.stateVersion = "26.05";
 }
