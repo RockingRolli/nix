@@ -33,13 +33,11 @@
     ../home/raiser.nix
   ];
 
-  # opentofu for infrastructure code, the incus CLI for remote incus servers;
-  # moonlight streams from a Sunshine host.
+  # moonlight streams from a Sunshine host. OpenTofu and the incus CLI come
+  # from home/raiser.nix.
   home-manager.users.rvo.home.packages = with pkgs; [
     feather
-    opentofu
     moonlight-qt
-    incus.client   # CLI only, no daemon
   ];
 
   system.stateVersion = "26.05";
