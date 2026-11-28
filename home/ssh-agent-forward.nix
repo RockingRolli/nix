@@ -7,6 +7,11 @@
 # socket, and SSH_AUTH_SOCK names the symlink. Processes that outlive the login
 # (zellij, a Claude session) pick up the keys again with the next login; while
 # nobody is connected the link dangles and there are no keys.
+#
+# sshd runs ~/.ssh/rc through the login shell (`fish -c '/bin/sh .ssh/rc'`),
+# and fish loads home.sessionVariables for -c too. Set there, the variable
+# would already name the symlink when rc reads it, so it is set for
+# interactive shells only.
 let
   sock = "${config.home.homeDirectory}/.ssh/agent.sock";
 in
@@ -17,5 +22,7 @@ in
     fi
   '';
 
-  home.sessionVariables.SSH_AUTH_SOCK = sock;
+  programs.fish.interactiveShellInit = ''
+    set -gx SSH_AUTH_SOCK ${sock}
+  '';
 }
