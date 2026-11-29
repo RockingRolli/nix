@@ -24,5 +24,9 @@
     ../home/gui.nix
   ];
 
+  home-manager.users.rvo.home.packages = with pkgs; [
+    zed-editor
+  ];
+
   system.stateVersion = "26.05";
 }
