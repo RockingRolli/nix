@@ -51,7 +51,6 @@
     enable = true;
     settings = {
       theme = "tokyo-night-dark";
-      default_layout = "compact";
       show_startup_tips = false;
       show_release_notes = false;
       ui.pane_frames.rounded_corners = true;
