@@ -44,6 +44,9 @@
   # palette's ANSI black equals the background, so that text disappears.
   # Owning config.kdl here is safe for the welcome dialog: its "don't show
   # again" state lives in ~/.local/share/zellij, not in the config.
+  # force: Zellij writes config.kdl itself (on first run, or when a tip or
+  # the settings screen saves), so a stray copy blocks activation otherwise.
+  xdg.configFile."zellij/config.kdl".force = true;
   programs.zellij = {
     enable = true;
     settings = {
