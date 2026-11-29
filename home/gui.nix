@@ -10,7 +10,7 @@
   # programs.ghostty module) so ~/.config/ghostty/config stays user-mutable
   # — same pattern as DMS owning ~/.config/niri/*. Edit the config in
   # place and reload, no rebuild needed.
-  home.packages = [ pkgs.ghostty ];
+  home.packages = [ pkgs.ghostty pkgs.zed-editor ];
 
   # Video player. auto-safe picks VA-API on the laptop's Radeon 780M (decode
   # on the GPU, easier on the battery) and falls back to software decoding

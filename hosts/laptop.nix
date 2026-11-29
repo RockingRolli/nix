@@ -64,7 +64,6 @@
   # opentofu for infrastructure code, the incus CLI for remote incus servers;
   # moonlight streams from a Sunshine host.
   home-manager.users.rvo.home.packages = with pkgs; [
-    zed-editor
     opentofu
     moonlight-qt
     incus.client   # CLI only, no daemon
