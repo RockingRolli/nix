@@ -13,6 +13,11 @@
     wireplumber.enable = true;
   };
 
+  # The media keys in the synced niri config.kdl (XF86AudioPlay/Next/Prev/Stop)
+  # spawn `playerctl`. Without it on PATH they fail silently. The volume keys
+  # use wpctl, which wireplumber already provides.
+  environment.systemPackages = [ pkgs.playerctl ];
+
   # GUI hosts manage networks via NetworkManager (laptop wifi, nm-applet via
   # DMS). In a VM this still gets DHCP from the hypervisor.
   networking.networkmanager.enable = true;
