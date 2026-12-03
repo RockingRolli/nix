@@ -105,6 +105,9 @@ hostname and bootloader.
   `common.nix` only for GUI hosts.
 - `modules/gaming.nix` + `home/gaming.nix` — Steam, gamescope and gamemode on
   the system side, Lutris on the user side. Only `desktop-work` imports them.
+- `modules/spotify.nix` — the Spotify client, allowed through
+  `nixpkgs.config.allowUnfreePackages` (additive across modules, unlike the
+  predicate in `gaming.nix`). Imported by `desktop-work` and `laptop`.
 - `home/raiser.nix` — `raiser` on PATH, linked from the venv in its clone at
   `~/dev/raiser`, plus its libvirt bindings from nixpkgs via `PYTHONPATH`.
   Imported by `desktop-work` and `laptop`, and each needs that clone.
