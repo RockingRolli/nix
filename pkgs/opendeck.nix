@@ -9,6 +9,7 @@
   gtk3,
   libsoup_3,
   glib,
+  glib-networking,
   openssl,
   systemd,
   dbus,
@@ -52,6 +53,11 @@ stdenv.mkDerivation rec {
     gtk3
     libsoup_3
     glib
+    # GIO's TLS backend. WebKitGTK fetches over libsoup, which gets HTTPS from
+    # GIO modules; wrapGAppsHook3 adds this one to GIO_EXTRA_MODULES only when
+    # it is a build input. Without it every https request in the UI fails, and
+    # the Plugins tab sits at "Loading open-source plugin list..." for good.
+    glib-networking
     openssl
     systemd # libudev
     dbus
