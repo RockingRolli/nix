@@ -110,6 +110,9 @@ hostname and bootloader.
   predicate in `gaming.nix`). Imported by `desktop-work` and `laptop`.
 - `modules/obsidian.nix` — Obsidian, unfree-allowed the same way as Spotify.
   Imported by `desktop-work` and `laptop`.
+- `modules/opendeck.nix` — OpenDeck for the Stream Deck, repackaged from the
+  upstream `.deb` in `pkgs/opendeck.nix`, plus its udev rules via
+  `services.udev.packages`. Only `desktop-work` imports it.
 - `home/raiser.nix` — `raiser` on PATH, linked from the venv in its clone at
   `~/dev/raiser`, plus its libvirt bindings from nixpkgs via `PYTHONPATH`.
   Imported by `desktop-work` and `laptop`, and each needs that clone.

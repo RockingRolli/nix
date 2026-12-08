@@ -18,6 +18,8 @@
     nodejs_22
     pnpm
     rustup
+    # rustup ships no linker; cargo needs `cc` for build scripts and linking.
+    gcc
 
     go-task
 

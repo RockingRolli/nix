@@ -14,6 +14,7 @@
     ../modules/spotify.nix
     ../modules/obsidian.nix
     ../modules/services/tailscale.nix
+    ../modules/opendeck.nix        # Stream Deck
   ];
 
   boot.loader.systemd-boot.enable = true;
