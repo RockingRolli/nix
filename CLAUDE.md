@@ -108,6 +108,8 @@ hostname and bootloader.
 - `modules/spotify.nix` — the Spotify client, allowed through
   `nixpkgs.config.allowUnfreePackages` (additive across modules, unlike the
   predicate in `gaming.nix`). Imported by `desktop-work` and `laptop`.
+- `modules/obsidian.nix` — Obsidian, unfree-allowed the same way as Spotify.
+  Imported by `desktop-work` and `laptop`.
 - `home/raiser.nix` — `raiser` on PATH, linked from the venv in its clone at
   `~/dev/raiser`, plus its libvirt bindings from nixpkgs via `PYTHONPATH`.
   Imported by `desktop-work` and `laptop`, and each needs that clone.

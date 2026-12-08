@@ -12,6 +12,7 @@
     ../modules/gaming.nix          # steam + proton-ge + gamescope/gamemode
     ../modules/services/syncthing.nix
     ../modules/spotify.nix
+    ../modules/obsidian.nix
     ../modules/services/tailscale.nix
   ];
 
