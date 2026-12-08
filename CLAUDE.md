@@ -110,6 +110,8 @@ hostname and bootloader.
   predicate in `gaming.nix`). Imported by `desktop-work` and `laptop`.
 - `modules/obsidian.nix` — Obsidian, unfree-allowed the same way as Spotify.
   Imported by `desktop-work` and `laptop`.
+- `modules/libreoffice.nix` — LibreOffice plus hunspell dictionaries (en_US,
+  de_DE) for spell checking. Imported by `desktop-work` and `laptop`.
 - `modules/opendeck.nix` — OpenDeck for the Stream Deck, repackaged from the
   upstream `.deb` in `pkgs/opendeck.nix`, plus its udev rules via
   `services.udev.packages`. Only `desktop-work` imports it.

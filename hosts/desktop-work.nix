@@ -13,6 +13,7 @@
     ../modules/services/syncthing.nix
     ../modules/spotify.nix
     ../modules/obsidian.nix
+    ../modules/libreoffice.nix
     ../modules/services/tailscale.nix
     ../modules/opendeck.nix        # Stream Deck
   ];
