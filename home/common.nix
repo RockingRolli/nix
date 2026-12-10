@@ -15,6 +15,7 @@
   # system level (see modules/base.nix).
   home.packages = (with pkgs; [
     uv
+    python3
     nodejs_22
     pnpm
     rustup
