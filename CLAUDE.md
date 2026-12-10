@@ -86,8 +86,8 @@ hostname and bootloader.
   host imports **exactly one** (they're mutually exclusive — both own the
   `docker` CLI and daemon socket, so importing both is a build-time conflict).
   `docker.nix` (Docker + compose v2) is used by `laptop`, `dev-desktop`,
-  `desktop-work`, and `openclaw`; `podman.nix` (with `dockerCompat`) remains on
-  `proj-api`. The
+  `desktop-work`, `dev-vm`, and `openclaw`; `podman.nix` (with `dockerCompat`)
+  remains on `proj-api` and `raiser-dev`. The
   `d`/`dc` fish functions in
   `home/common.nix` detect the runtime at shell startup, so the one shared home
   config works on both.
@@ -155,6 +155,23 @@ a service, delete its import line.
 - tide prompt is configured via a content-hash sentinel in `common.nix`
   `interactiveShellInit`: editing `tideArgs` invalidates the hash and triggers
   exactly one re-configure on next shell. Don't hand-run `tide configure`.
+
+## Incus dev VMs
+
+`raiser-dev` and `dev-vm` run on the Incus cluster and import `modules/incus-vm.nix`
+instead of a hardware file. The VMs themselves are defined in raiser's `tofu/` and
+switched onto their config with `task vm:nixos-bootstrap` there.
+
+`dev-vm` is a config shared by several VMs, not one machine (`tepavi-dev` runs it).
+Two things make that work:
+
+- `networking.hostName = ""`, so `incus-vm.nix` sets the hostname at boot from the
+  Incus instance name, read from the guest API (`/dev/incus/sock`, root-only).
+- `programs.nh.flake` names `#dev-vm`, so `sys-pull` does not look the config up by
+  hostname. `sys-local` still does, so it needs `-H dev-vm` there.
+
+Moving an existing VM onto `dev-vm` takes one `nh os switch --refresh -H dev-vm`.
+After that, `sys-pull` works.
 
 ## dev-desktop one-time step
 
