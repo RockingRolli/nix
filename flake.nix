@@ -13,25 +13,9 @@
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # OpenClaw (AI agent gateway). Not in nixpkgs — this flake is the only
-    # packaging, and it carries both the overlay (pkgs.openclaw) and the
-    # home-manager module used by hosts/openclaw.nix.
-    #
-    # Upstream pins its own nixpkgs/home-manager and its templates tell you to
-    # follow *theirs*. We follow ours instead, per this repo's convention: one
-    # nixpkgs, one closure. Both track nixos-unstable, so the two are close —
-    # but if an openclaw build ever breaks on an unstable bump, dropping these
-    # two `follows` lines (letting upstream use its pinned inputs) is the first
-    # thing to try.
-    nix-openclaw = {
-      url = "github:openclaw/nix-openclaw";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
   };
 
-  outputs = { self, nixpkgs, home-manager, claude-code-nix, nix-openclaw, ... }:
+  outputs = { self, nixpkgs, home-manager, claude-code-nix, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -42,7 +26,7 @@
       hmModule = {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
-        home-manager.extraSpecialArgs = { inherit claude-code-nix nix-openclaw; };
+        home-manager.extraSpecialArgs = { inherit claude-code-nix; };
       };
 
       # name is the nixosConfigurations attribute, passed on as hostConfigName
@@ -51,7 +35,7 @@
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit claude-code-nix nix-openclaw;
+            inherit claude-code-nix;
             hostConfigName = name;
           };
           modules = [
@@ -69,9 +53,6 @@
         laptop = ./hosts/laptop.nix;
         raiser-dev = ./hosts/raiser-dev.nix;
         dev-vm = ./hosts/dev-vm.nix;
-        # Disabled: nix-openclaw's prebuilt nodejs-24.22.1 fallback segfaults in
-        # its install check. It is used while nixpkgs' nodejs_24 is below 24.22.1.
-        # openclaw = ./hosts/openclaw.nix;
       };
 
       homeConfigurations.rvo = home-manager.lib.homeManagerConfiguration {
