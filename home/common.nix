@@ -31,6 +31,7 @@
     bat
     eza
     jq
+    openssl
     imagemagick
     yq-go
     gh
