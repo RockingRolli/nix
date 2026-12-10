@@ -45,10 +45,15 @@
         home-manager.extraSpecialArgs = { inherit claude-code-nix nix-openclaw; };
       };
 
-      mkHost = hostFile:
+      # name is the nixosConfigurations attribute, passed on as hostConfigName
+      # for hosts whose hostname does not match it (see programs.nh in base.nix).
+      mkHost = name: hostFile:
         nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = { inherit claude-code-nix nix-openclaw; };
+          specialArgs = {
+            inherit claude-code-nix nix-openclaw;
+            hostConfigName = name;
+          };
           modules = [
             hostFile
             home-manager.nixosModules.home-manager
@@ -57,16 +62,16 @@
         };
     in
     {
-      nixosConfigurations = {
-        proj-api = mkHost ./hosts/proj-api.nix;
-        desktop-work = mkHost ./hosts/desktop-work.nix;
-        dev-desktop = mkHost ./hosts/dev-desktop.nix;
-        laptop = mkHost ./hosts/laptop.nix;
-        raiser-dev = mkHost ./hosts/raiser-dev.nix;
-        dev-vm = mkHost ./hosts/dev-vm.nix;
+      nixosConfigurations = nixpkgs.lib.mapAttrs mkHost {
+        proj-api = ./hosts/proj-api.nix;
+        desktop-work = ./hosts/desktop-work.nix;
+        dev-desktop = ./hosts/dev-desktop.nix;
+        laptop = ./hosts/laptop.nix;
+        raiser-dev = ./hosts/raiser-dev.nix;
+        dev-vm = ./hosts/dev-vm.nix;
         # Disabled: nix-openclaw's prebuilt nodejs-24.22.1 fallback segfaults in
         # its install check. It is used while nixpkgs' nodejs_24 is below 24.22.1.
-        # openclaw = mkHost ./hosts/openclaw.nix;
+        # openclaw = ./hosts/openclaw.nix;
       };
 
       homeConfigurations.rvo = home-manager.lib.homeManagerConfiguration {

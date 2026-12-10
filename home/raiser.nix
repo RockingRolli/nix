@@ -7,18 +7,14 @@
 # so raiser makes them an optional extra and they come from nixpkgs here instead.
 # The venv has to use Python 3.14 to load this compiled module.
 #
-# Also the tools raiser's Taskfile and Claude hooks call: tofu/ (OpenTofu +
-# the Incus client) and prettier for the YAML format hook.
+# The tools raiser's Taskfile and Claude hooks call (OpenTofu, the Incus client,
+# prettier) come from infra-tools.nix.
 let
   home = config.home.homeDirectory;
   libvirt = pkgs.python314Packages.libvirt;
 in
 {
-  home.packages = with pkgs; [
-    opentofu
-    incus.client
-    prettier
-  ];
+  imports = [ ./infra-tools.nix ];
 
   home.sessionVariables.PYTHONPATH = "${libvirt}/${pkgs.python314.sitePackages}";
 

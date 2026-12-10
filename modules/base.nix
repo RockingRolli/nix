@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  hostConfigName,
   ...
 }:
 
@@ -21,9 +22,14 @@
   # is auto-detected. Keep it a github ref: pull-only hosts must never build
   # from a local checkout. clean.enable stays off; nix.gc above already runs a
   # weekly timer and enabling both warns.
+  #
+  # A host without a fixed hostname (dev-vm, raiser-dev: incus-vm.nix sets it
+  # from the instance name) has nothing to look up by, so nh gets the config's
+  # own name from mkHost in flake.nix instead.
   programs.nh = {
     enable = true;
-    flake = "github:RockingRolli/nix";
+    flake = "github:RockingRolli/nix"
+      + lib.optionalString (config.networking.hostName == "") "#${hostConfigName}";
   };
 
   # nix-ld: lets foreign dynamically-linked binaries (uv-installed Python

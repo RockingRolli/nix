@@ -36,10 +36,10 @@
     ../home/gaming.nix
     ../home/dotfiles.nix
     ../home/raiser.nix
+    ../home/infra-tools.nix
   ];
 
-  # moonlight streams from a Sunshine host. OpenTofu and the incus CLI come
-  # from home/raiser.nix.
+  # moonlight streams from a Sunshine host.
   home-manager.users.rvo.home.packages = with pkgs; [
     feather
     moonlight-qt

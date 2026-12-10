@@ -73,9 +73,10 @@ A host is assembled by composing modules. There is no monolithic config — each
 `hosts/<name>.nix` is a thin imports list plus host-specific bits (hostname,
 bootloader, which home-manager profiles to layer).
 
-**Host builder in `flake.nix`:** `mkHost ./hosts/<name>.nix` — each host file is
-a thin imports list (hardware + base + whichever modules that host needs) plus
-hostname and bootloader.
+**Host builder in `flake.nix`:** `nixosConfigurations` maps each name to
+`./hosts/<name>.nix` through `mkHost`, which also passes the name on to modules
+as `hostConfigName`. Each host file is a thin imports list (hardware + base +
+whichever modules that host needs) plus hostname and bootloader.
 
 **Layering model:**
 
@@ -86,8 +87,8 @@ hostname and bootloader.
   host imports **exactly one** (they're mutually exclusive — both own the
   `docker` CLI and daemon socket, so importing both is a build-time conflict).
   `docker.nix` (Docker + compose v2) is used by `laptop`, `dev-desktop`,
-  `desktop-work`, `dev-vm`, and `openclaw`; `podman.nix` (with `dockerCompat`)
-  remains on `proj-api` and `raiser-dev`. The
+  `desktop-work`, `dev-vm`, `raiser-dev`, and `openclaw`; `podman.nix` (with
+  `dockerCompat`) remains on `proj-api`. The
   `d`/`dc` fish functions in
   `home/common.nix` detect the runtime at shell startup, so the one shared home
   config works on both.
@@ -117,7 +118,10 @@ hostname and bootloader.
   `services.udev.packages`. Only `desktop-work` imports it.
 - `home/raiser.nix` — `raiser` on PATH, linked from the venv in its clone at
   `~/dev/raiser`, plus its libvirt bindings from nixpkgs via `PYTHONPATH`.
-  Imported by `desktop-work` and `laptop`, and each needs that clone.
+  Imported by `desktop-work`, `laptop` and `raiser-dev`, and each needs that clone.
+- `home/infra-tools.nix` — OpenTofu, the Incus client and prettier, for every dev
+  environment: `dev-vm` (so `raiser-dev` too), `desktop-work` and `laptop`.
+  `raiser.nix` imports it as well, because raiser's Taskfile calls these tools.
 - `modules/services/openclaw.nix` + `home/openclaw.nix` — the OpenClaw agent,
   split the same way: system prerequisites (overlay, linger, secrets dir, the
   openssl/ffmpeg system packages OpenClaw insists on) vs. the user-scoped
@@ -158,17 +162,19 @@ a service, delete its import line.
 
 ## Incus dev VMs
 
-`raiser-dev` and `dev-vm` run on the Incus cluster and import `modules/incus-vm.nix`
-instead of a hardware file. The VMs themselves are defined in raiser's `tofu/` and
-switched onto their config with `task vm:nixos-bootstrap` there.
+`dev-vm` is a headless dev box on the Incus cluster. It imports `modules/incus-vm.nix`
+instead of a hardware file. It is a config shared by several VMs, not one machine
+(`tepavi-dev` runs it). `raiser-dev` is `dev-vm` plus `home/raiser.nix`, so changes for
+every dev VM go in `hosts/dev-vm.nix`. The VMs themselves are defined in raiser's
+`tofu/` and switched onto their config with `task vm:nixos-bootstrap` there.
 
-`dev-vm` is a config shared by several VMs, not one machine (`tepavi-dev` runs it).
-Two things make that work:
+The hostname is not tied to the config name:
 
 - `networking.hostName = ""`, so `incus-vm.nix` sets the hostname at boot from the
   Incus instance name, read from the guest API (`/dev/incus/sock`, root-only).
-- `programs.nh.flake` names `#dev-vm`, so `sys-pull` does not look the config up by
-  hostname. `sys-local` still does, so it needs `-H dev-vm` there.
+- With no fixed hostname, `base.nix` pins `programs.nh.flake` to `#<config name>`
+  (`hostConfigName` from `mkHost`), so `sys-pull` does not look the config up by
+  hostname. `sys-local` still does, so where the two differ it needs `-H <config>`.
 
 Moving an existing VM onto `dev-vm` takes one `nh os switch --refresh -H dev-vm`.
 After that, `sys-pull` works.
