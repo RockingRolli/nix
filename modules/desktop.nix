@@ -1,6 +1,6 @@
 { config, pkgs, lib, ... }:
 
-# GUI base for every host with a display. Headless hosts (proj-api) do not
+# GUI base for every host with a display. Headless hosts (dev-vm, raiser-dev) do not
 # import this; GUI hosts do, either directly (dev-desktop) or via
 # ./workstation.nix (desktop-work, laptop).
 {

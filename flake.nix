@@ -47,7 +47,6 @@
     in
     {
       nixosConfigurations = nixpkgs.lib.mapAttrs mkHost {
-        proj-api = ./hosts/proj-api.nix;
         desktop-work = ./hosts/desktop-work.nix;
         dev-desktop = ./hosts/dev-desktop.nix;
         laptop = ./hosts/laptop.nix;

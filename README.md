@@ -11,16 +11,20 @@ flake.
 - `nix-ld` is enabled at the system level so `uv`, `pnpm`, and `rustup` work
   without per-project `.nix` files. Project repos stay clean — reproducibility
   there comes from `uv.lock` / `pnpm-lock.yaml` / `Cargo.lock`.
-- Project-level services (postgres, redis, etc.) run via podman inside the
-  project repo, not as NixOS service modules. The host config only enables
-  podman; what runs on top is the project's concern.
+- Project-level services (postgres, redis, etc.) run in containers inside the
+  project repo, not as NixOS service modules. The host config only enables the
+  container runtime; what runs on top is the project's concern.
 
 ## Layout
 
 ```
 flake.nix                  # inputs + mkHost + outputs
 modules/
-  base.nix                 # nix-ld, user, ssh, podman, firewall, flakes, sudo rules
+  base.nix                 # nix-ld, user, ssh, firewall, flakes, nh, sudo rules
+  incus-vm.nix             # Incus VM guest: disk/boot from the profile, hostname from Incus
+  virtualisation/
+    docker.nix             # container runtime used by every host
+    podman.nix             # alternative runtime (mutually exclusive with docker.nix)
   desktop.nix              # GUI base: pipewire, polkit, networkmanager, fonts, dconf, xdg-portal
   desktop/
     niri.nix               # programs.niri.enable + programs.dux-shell.enable + tuigreet login
@@ -33,13 +37,16 @@ home/
   common.nix               # shared user config: fish + dev tools + Claude Code
   gui.nix                  # GUI HM additions on top of common: ghostty + GTK/Qt theming
   gaming.nix               # Lutris, on top of modules/gaming.nix
+  infra-tools.nix          # OpenTofu, Incus client, prettier
 hosts/
-  proj-api.nix             # base + code-server (one-off, headless)
+  dev-vm.nix               # headless Incus dev VM, shared by several VMs
+  raiser-dev.nix           # dev-vm + raiser tooling
   desktop-work.nix         # base + workstation + desktop/niri + gaming (GMKtec NucBox K12)
+  laptop.nix               # base + laptop + desktop/niri
   dev-desktop.nix          # base + desktop + desktop/niri + desktop/vm (GUI VM)
-  hardware/
-    proj-api.nix
+  hardware/                # bare-metal and non-Incus VM hosts only
     desktop-work.nix
+    laptop.nix
     dev-desktop.nix        # placeholder until install regenerates
 ```
 
@@ -52,14 +59,16 @@ modules that host needs) plus its hostname and bootloader. `mkHost` in
 ## Day-to-day workflow
 
 ```
-nixos-rebuild switch --flake github:RockingRolli/nix#proj-api
+nixos-rebuild switch --flake github:RockingRolli/nix#dev-vm
 nixos-rebuild switch --flake github:RockingRolli/nix#desktop-work
 ```
+
+(`sys-pull` does the same through `nh`; see CLAUDE.md.)
 
 Local iteration (cloned repo):
 
 ```
-sudo nixos-rebuild switch --flake .#proj-api
+sudo nixos-rebuild switch --flake .#<host>
 ```
 
 The `dev-desktop` host adds a SPICE-accessed niri+DMS desktop on top of the
@@ -77,17 +86,18 @@ as if the file does not exist.
 
 ## Adding/removing a feature
 
-A host file is just an imports list. Add code-server to `desktop-work`:
+A host file is just an imports list. Add code-server to `dev-vm`:
 
 ```nix
 imports = [
-  ./hardware/desktop-work.nix
+  ../modules/incus-vm.nix
   ../modules/base.nix
+  ../modules/virtualisation/docker.nix
   ../modules/services/code-server.nix
 ];
 ```
 
-Drop postgres from `proj-api`: delete the `../modules/postgres.nix` line.
+To drop a feature, delete its import line.
 
 ## Reaching code-server
 
@@ -104,6 +114,12 @@ Then open <http://localhost:4444>.
 
 `nixos-rebuild --flake` assumes the target is already NixOS. The first time you
 provision a VM you need to get NixOS onto it.
+
+### Incus
+
+Incus VMs (`dev-vm`, `raiser-dev`) need no hardware file. They are defined in
+raiser's `tofu/`, boot the upstream `images:nixos/*` image, and get switched to
+their config with `task vm:nixos-bootstrap HOST=<config> VM=<instance>` there.
 
 ### Proxmox VE
 
@@ -123,7 +139,7 @@ provision a VM you need to get NixOS onto it.
    git clone https://github.com/RockingRolli/nix /mnt/etc/nixos-flake
    nixos-generate-config --root /mnt --dir /tmp/cfg
    cp /tmp/cfg/hardware-configuration.nix \
-      /mnt/etc/nixos-flake/hosts/hardware/proj-api.nix
+      /mnt/etc/nixos-flake/hosts/hardware/<host>.nix
    ```
    Note: `boot.loader.grub.*` settings live in `hosts/<name>.nix`, not in
    `hosts/hardware/<name>.nix`. The hardware file gets overwritten by this
@@ -131,18 +147,18 @@ provision a VM you need to get NixOS onto it.
    regenerations.
 5. Install:
    ```
-   nixos-install --flake /mnt/etc/nixos-flake#proj-api
+   nixos-install --flake /mnt/etc/nixos-flake#<host>
    reboot
    ```
-6. Commit the regenerated `hosts/hardware/proj-api.nix` from your laptop and
+6. Commit the regenerated `hosts/hardware/<host>.nix` from your laptop and
    push so future rebuilds see it.
 
 Alternatively, `nixos-anywhere` from your laptop is faster:
 
 ```
 nix run github:nix-community/nixos-anywhere -- \
-  --generate-hardware-config nixos-generate-config hosts/hardware/proj-api.nix \
-  --flake .#proj-api root@<vm-ip>
+  --generate-hardware-config nixos-generate-config hosts/hardware/<host>.nix \
+  --flake .#<host> root@<vm-ip>
 ```
 
 (Boot the Proxmox VM into any Linux rescue/live env first so nixos-anywhere can
@@ -151,7 +167,7 @@ SSH in as root and take over.)
 ### libvirt/KVM
 
 ```
-virt-install --name proj-api --memory 8192 --vcpus 4 \
+virt-install --name <host> --memory 8192 --vcpus 4 \
   --disk size=40,bus=virtio --network bridge=virbr0 \
   --cdrom /var/lib/libvirt/images/nixos-minimal.iso --osinfo nixos-unknown
 ```
@@ -181,5 +197,5 @@ chsh -s "$(which fish)"
 
 ```
 nix flake check
-nix build .#nixosConfigurations.proj-api.config.system.build.toplevel --dry-run
+nix build .#nixosConfigurations.<host>.config.system.build.toplevel --dry-run
 ```

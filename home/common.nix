@@ -111,7 +111,7 @@
         ControlPersist = "no";
         KexAlgorithms = "^sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com";
       };
-      "proj-api desktop-work dev-desktop raiser-dev".ForwardAgent = true;
+      "desktop-work dev-desktop raiser-dev".ForwardAgent = true;
     };
   };
 

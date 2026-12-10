@@ -13,8 +13,8 @@ A single Nix flake that produces two kinds of outputs from one shared base:
 The design intent: project repos stay free of `.nix` files. `nix-ld` is enabled
 system-wide so `uv`, `pnpm`, and `rustup` toolchains run unmodified;
 reproducibility for projects comes from their own lockfiles. Project services
-(postgres, redis) run via podman inside the project repo, never as NixOS modules
-— the host config only enables podman.
+(postgres, redis) run in containers inside the project repo, never as NixOS modules
+— the host config only enables the container runtime.
 
 ## Commands
 
@@ -86,9 +86,8 @@ whichever modules that host needs) plus hostname and bootloader.
 - `modules/virtualisation/{podman,docker}.nix` — the container runtime. Every
   host imports **exactly one** (they're mutually exclusive — both own the
   `docker` CLI and daemon socket, so importing both is a build-time conflict).
-  `docker.nix` (Docker + compose v2) is used by `laptop`, `dev-desktop`,
-  `desktop-work`, `dev-vm`, and `raiser-dev`; `podman.nix` (with
-  `dockerCompat`) remains on `proj-api`. The
+  Every host currently uses `docker.nix` (Docker + compose v2). `podman.nix`
+  (with `dockerCompat`) is kept as the alternative, imported by no host. The
   `d`/`dc` fish functions in
   `home/common.nix` detect the runtime at shell startup, so the one shared home
   config works on both.
