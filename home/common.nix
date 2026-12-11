@@ -79,7 +79,13 @@
 
   programs.fzf.enable = true;
   programs.zoxide.enable = true;
-  programs.mise.enable = true;
+  # mise defaults to compiling node/python/ruby/erlang from source on NixOS and
+  # warns about that default without checking for nix-ld. nix-ld is on in
+  # modules/base.nix, so precompiled builds run. Elsewhere false is the default.
+  programs.mise = {
+    enable = true;
+    globalConfig.settings.all_compile = false;
+  };
 
   # Agent forwarding to the trusted dev VMs. The origin agent (holding the
   # keys) is provided by the laptop's desktop; this only opts the client in.
