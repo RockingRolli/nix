@@ -118,8 +118,9 @@ whichever modules that host needs) plus hostname and bootloader.
 - `home/raiser.nix` — `raiser` on PATH, linked from the venv in its clone at
   `~/dev/raiser`, plus its libvirt bindings from nixpkgs via `PYTHONPATH`.
   Imported by `desktop-work`, `laptop` and `raiser-dev`, and each needs that clone.
-- `home/infra-tools.nix` — OpenTofu, the Incus client and prettier, for every dev
-  environment: `dev-vm` (so `raiser-dev` too), `desktop-work` and `laptop`.
+- `home/infra-tools.nix` — OpenTofu, the Incus client, prettier and the PostgreSQL
+  client, for every dev environment: `dev-vm` (so `raiser-dev` too),
+  `desktop-work` and `laptop`.
   `raiser.nix` imports it as well, because raiser's Taskfile calls these tools.
 - `pkgs/` — package expressions for software not in nixpkgs, pulled in with
   `pkgs.callPackage ../pkgs/<name>.nix { }` from whichever module needs it.
