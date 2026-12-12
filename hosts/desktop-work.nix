@@ -25,6 +25,11 @@
 
   boot.supportedFilesystems = [ "nfs" ];
 
+  # No swap on this host. performance.nix turns zram on for every host that
+  # imports it, so it is forced off here; the disk has no swap either
+  # (swapDevices = [ ] in the hardware file).
+  zramSwap.enable = lib.mkForce false;
+
   networking.hostName = "desktop-work";
 
   time.timeZone = "Europe/Berlin";
