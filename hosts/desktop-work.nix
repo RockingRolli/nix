@@ -42,7 +42,7 @@
     ../home/dotfiles.nix
     ../home/raiser.nix
     ../home/infra-tools.nix
-    ../home/workspaces.nix   # `ws`: DP-1/DP-2 workspace pairs, tepavi layout
+    ../home/workspaces.nix   # `wss`: DP-1/DP-2 workspace pairs, tepavi layout
   ];
 
   # moonlight streams from a Sunshine host.

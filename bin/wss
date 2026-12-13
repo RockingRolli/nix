@@ -1,11 +1,12 @@
+#!/usr/bin/env python3
 """Keep DP-1 and DP-2 in step.
 
 Each workspace set is a pair of named workspaces, "<set>" on DP-1 and "<set>-2"
 on DP-2, at the same position on both monitors. niri never removes named
 workspaces, even empty ones, so the positions stay put.
 
-    ws default   both monitors to position 1
-    ws tepavi    both monitors to position 2; opens ghostty and zed if missing
+    wss default  both monitors to position 1
+    wss tepavi   both monitors to position 2; opens ghostty and zed if missing
 
 Safe to run repeatedly: missing workspaces are created, misplaced ones moved back.
 """
@@ -142,7 +143,7 @@ def open_tepavi():
 
 def main(argv):
     if len(argv) != 2 or argv[1] not in SETS:
-        sys.exit(f"usage: ws <{'|'.join(SETS)}>")
+        sys.exit(f"usage: wss <{'|'.join(SETS)}>")
     chosen = argv[1]
 
     # Every set, in order, so the positions in front of the chosen one are right too.
