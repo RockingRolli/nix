@@ -122,11 +122,10 @@ whichever modules that host needs) plus hostname and bootloader.
   client, for every dev environment: `dev-vm` (so `raiser-dev` too),
   `desktop-work` and `laptop`.
   `raiser.nix` imports it as well, because raiser's Taskfile calls these tools.
-- `home/workspaces.nix` — puts the repo's `bin/` on PATH, from the clone at
-  `~/dev/nix`, so its scripts run from the working tree without a rebuild; the
-  host needs that clone. `bin/wss <set>` switches DP-1 and DP-2 together between
-  pairs of named workspaces (`<set>` and `<set>-2`, same position on both), and
-  `wss tepavi` opens ghostty (zellij on `tepavi-dev`) and zed there. Only
+- `home/workspaces.nix` — links `~/.local/bin/wss` to `bin/wss` in the clone at
+  `~/dev/nix`, so edits apply without a rebuild; the host needs that clone.
+  `wss <set>` switches DP-1 and DP-2 together between pairs of named workspaces
+  (`<set>` and `<set>-2`, same position on both), and `wss tepavi` opens ghostty (zellij on `tepavi-dev`) and zed there. Only
   `desktop-work` imports it, as the output names are its own.
 - `pkgs/` — package expressions for software not in nixpkgs, pulled in with
   `pkgs.callPackage ../pkgs/<name>.nix { }` from whichever module needs it.
