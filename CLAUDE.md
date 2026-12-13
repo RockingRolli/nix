@@ -122,6 +122,11 @@ whichever modules that host needs) plus hostname and bootloader.
   client, for every dev environment: `dev-vm` (so `raiser-dev` too),
   `desktop-work` and `laptop`.
   `raiser.nix` imports it as well, because raiser's Taskfile calls these tools.
+- `home/workspaces.nix` — `ws <set>`, built from `home/workspaces.py`: switches
+  DP-1 and DP-2 together between pairs of named workspaces (`<set>` and
+  `<set>-2`, same position on both), and `ws tepavi` opens ghostty (zellij on
+  `tepavi-dev`) and zed there. Only `desktop-work` imports it, as the output
+  names are its own.
 - `pkgs/` — package expressions for software not in nixpkgs, pulled in with
   `pkgs.callPackage ../pkgs/<name>.nix { }` from whichever module needs it.
   Not a module layer and not wired into the flake outputs (currently only
