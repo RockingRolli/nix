@@ -1,6 +1,8 @@
 { config, pkgs, lib, claude-code-nix, ... }:
 
 {
+  imports = [ ./zellij.nix ];
+
   home.stateVersion = lib.mkDefault "26.05";
 
   home.sessionVariables = {
@@ -42,24 +44,6 @@
   ]) ++ [
     claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
-
-  # Pin a theme with fixed RGB values. Without one Zellij falls back to its
-  # default theme, which draws dim text in terminal palette greys, and the DMS
-  # palette's ANSI black equals the background, so that text disappears.
-  # Owning config.kdl here is safe for the welcome dialog: its "don't show
-  # again" state lives in ~/.local/share/zellij, not in the config.
-  # force: Zellij writes config.kdl itself (on first run, or when a tip or
-  # the settings screen saves), so a stray copy blocks activation otherwise.
-  xdg.configFile."zellij/config.kdl".force = true;
-  programs.zellij = {
-    enable = true;
-    settings = {
-      theme = "tokyo-night-dark";
-      show_startup_tips = false;
-      show_release_notes = false;
-      ui.pane_frames.rounded_corners = true;
-    };
-  };
 
   programs.git = {
     enable = true;

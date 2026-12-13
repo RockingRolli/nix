@@ -101,6 +101,12 @@ whichever modules that host needs) plus hostname and bootloader.
   fingerprint and other ThinkPad bits.
 - `home/common.nix` — the user-config constant imported by every host AND by the
   standalone `homeConfigurations.rvo`. fish + dev tools + git + Claude Code.
+- `home/zellij.nix` — Zellij, imported by `common.nix`, so on every host. The
+  zjstatus plugin replaces the tab bar and starts with the hostname on a per-host
+  color: a table in `hostBadge` for known hosts, a hash of the name for others.
+  The layout overrides zellij's default, which drops its built-in swap layouts,
+  so a copy lives in `home/zellij/default.swap.kdl`. zjstatus asks for its
+  permissions once per host: focus the bar and press `y`.
 - `home/gui.nix` — GUI-only home-manager additions, layered on top of
   `common.nix` only for GUI hosts.
 - `modules/gaming.nix` + `home/gaming.nix` — Steam, gamescope and gamemode on
