@@ -26,7 +26,11 @@
     ../home/common.nix
     ../home/ssh-agent-forward.nix
     ../home/infra-tools.nix
+    ../home/claude-rc.nix   # remote control, per VM by hostname
   ];
+
+  # User services (claude-rc) start at boot, not with the first login.
+  users.users.rvo.linger = true;
 
   system.stateVersion = "26.05";
 }

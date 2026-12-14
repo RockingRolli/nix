@@ -133,6 +133,10 @@ whichever modules that host needs) plus hostname and bootloader.
   client, for every dev environment: `dev-vm` (so `raiser-dev` too),
   `desktop-work` and `laptop`.
   `raiser.nix` imports it as well, because raiser's Taskfile calls these tools.
+- `home/claude-rc.nix` — `claude remote-control` as the user service `claude-rc`,
+  imported by `dev-vm` (so `raiser-dev` too), which also turns on linger. Folder and
+  session name come from a table keyed by hostname, read at start; a VM missing from
+  it leaves the service inactive. A switch does not restart it, so sessions survive.
 - `home/workspaces.nix` — links `~/.local/bin/wss` to `bin/wss` in the clone at
   `~/dev/nix`, so edits apply without a rebuild; the host needs that clone.
   `wss <set>` switches DP-1 and DP-2 together between pairs of named workspaces
