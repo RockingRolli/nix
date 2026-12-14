@@ -105,8 +105,13 @@ whichever modules that host needs) plus hostname and bootloader.
   zjstatus plugin replaces the tab bar and starts with the hostname on a per-host
   color: a table in `hostBadge` for known hosts, a hash of the name for others.
   The layout overrides zellij's default, which drops its built-in swap layouts,
-  so a copy lives in `home/zellij/default.swap.kdl`. zjstatus asks for its
+  so a copy lives in `home/zellij/swap-{tiled,floating}.kdl`. zjstatus asks for its
   permissions once per host: focus the bar and press `y`.
+  A second layout, `tepavi`, adds a status column on the right
+  (`home/zellij/sidebar.py`): tepavi's compose containers and the `claude-rc` user
+  unit. It is not the default; `wss tepavi` starts its session with it. It has no
+  tiled swap layouts, as zellij 0.46 cannot apply them with `children` inside a
+  split, and opening a pane while the sidebar has focus splits the sidebar.
 - `home/gui.nix` — GUI-only home-manager additions, layered on top of
   `common.nix` only for GUI hosts.
 - `modules/gaming.nix` + `home/gaming.nix` — Steam, gamescope and gamemode on

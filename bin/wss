@@ -23,6 +23,7 @@ HOST = "tepavi-dev"
 # Own app-id to find the window again; the prefix keeps ghostty window rules matching.
 TERMINAL_APP_ID = f"com.mitchellh.ghostty.{HOST}"
 ZELLIJ_SESSION = "tepavi"  # attached on login, created if missing
+ZELLIJ_LAYOUT = "tepavi"   # home/zellij.nix; only for a newly created session
 ZED_APP_ID = "dev.zed.Zed"
 ZED_URL = f"ssh://{HOST}/~/dev/psysolutions"
 ZED_TITLE = "psysolutions"  # matched against zed's window title
@@ -131,7 +132,8 @@ def open_tepavi():
             workspace_name("tepavi", 0),
             is_terminal,
             ["ghostty", f"--class={TERMINAL_APP_ID}",
-             "-e", "ssh", "-t", HOST, "zellij", "attach", "--create", ZELLIJ_SESSION],
+             "-e", "ssh", "-t", HOST, "zellij", "attach", "--create", ZELLIJ_SESSION,
+             "options", "--default-layout", ZELLIJ_LAYOUT],
         )
 
     if not window_ids(is_zed_project):

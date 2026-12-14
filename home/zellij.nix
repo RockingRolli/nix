@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 # Zellij, with zjstatus in place of the tab bar. Its left end shows the hostname
 # on a per-host color, so it is clear which machine a session runs on.
@@ -64,6 +64,48 @@ let
         datetime_timezone "Europe/Berlin"
     }
   '';
+
+  # The status column. docker and systemctl deliberately come from the host's
+  # PATH. The build runs flake8 over it.
+  sidebar = pkgs.writers.writePython3Bin "zellij-sidebar" {
+    flakeIgnore = [ "E501" ];
+  } (builtins.readFile ./zellij/sidebar.py);
+
+  # The body of every tab: zjstatus on top, zellij's status bar at the bottom,
+  # and with sidebar arguments (null for none) a status column on the right.
+  tabTemplate = sidebarArgs: ''
+    pane size=1 borderless=true {
+        ${zjstatus}
+    }
+    ${if sidebarArgs != null then ''
+      pane split_direction="vertical" {
+          pane focus=true { children; }
+          pane size=32 name="status" command="${lib.getExe sidebar}" {
+              args ${lib.concatMapStringsSep " " (a: ''"${a}"'') sidebarArgs}
+          }
+      }
+    '' else "children"}
+    pane size=1 borderless=true {
+        plugin location="status-bar"
+    }
+  '';
+
+  layout = sidebarArgs: ''
+    layout {
+        default_tab_template {
+            ${tabTemplate sidebarArgs}
+        }
+    }
+  '';
+
+  # Only the default layout gets the tiled swap layouts. zellij 0.46 cannot
+  # apply them once `children` sits inside a split, as it does next to the
+  # sidebar, and with no swap file at all it falls back to its built-in ones,
+  # which then split the sidebar column. So the sidebar layout gets the
+  # floating ones alone: Alt+[ and Alt+] do nothing for tiled panes there.
+  swapTiled = builtins.replaceStrings [ "@ui@" ] [ (tabTemplate null) ]
+    (builtins.readFile ./zellij/swap-tiled.kdl);
+  swapFloating = builtins.readFile ./zellij/swap-floating.kdl;
 in
 {
   # Pin a theme with fixed RGB values. Without one Zellij falls back to its
@@ -88,19 +130,13 @@ in
 
   # The built-in default layout, with zjstatus where the tab bar was. New
   # sessions only: running ones keep the layout they started with.
-  xdg.configFile."zellij/layouts/default.kdl".text = ''
-    layout {
-        default_tab_template {
-            pane size=1 borderless=true {
-                ${zjstatus}
-            }
-            children
-            pane size=1 borderless=true {
-                plugin location="status-bar"
-            }
-        }
-    }
-  '';
-  xdg.configFile."zellij/layouts/default.swap.kdl".text =
-    builtins.replaceStrings [ "@zjstatus@" ] [ zjstatus ] (builtins.readFile ./zellij/default.swap.kdl);
+  xdg.configFile."zellij/layouts/default.kdl".text = layout null;
+  xdg.configFile."zellij/layouts/default.swap.kdl".text = swapTiled + "\n" + swapFloating;
+
+  # For tepavi: the same with a status column on the right, showing its
+  # compose containers and the claude-rc user unit (see zellij/sidebar.py).
+  # Chosen explicitly, `zellij -l tepavi`; `wss tepavi` does that on
+  # tepavi-dev. Opening a pane while the sidebar has focus splits the sidebar.
+  xdg.configFile."zellij/layouts/tepavi.kdl".text = layout [ "--project" "tepavi" "claude-rc" ];
+  xdg.configFile."zellij/layouts/tepavi.swap.kdl".text = swapFloating;
 }
