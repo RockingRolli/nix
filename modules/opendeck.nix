@@ -9,6 +9,14 @@
 #
 # On niri, per-app profile switching only sees XWayland windows: upstream finds
 # the active window through an X11-only library.
+#
+# Autostart is declared here, and OpenDeck's own "start on login" setting has
+# to stay off. That setting writes ~/.config/autostart/opendeck.desktop with the
+# path of the running binary, which under Nix is the store path of the inner
+# .opendeck-wrapped: it skips the wrapper and its LD_LIBRARY_PATH, so the tray
+# setup panics on login and leaves a dead instance holding the single-instance
+# lock, and later launches silently hand off to it. The entry below runs the
+# wrapper from PATH instead.
 let
   opendeck = pkgs.callPackage ../pkgs/opendeck.nix { };
 in
@@ -18,4 +26,16 @@ in
   # The upstream rules (uaccess tag), without which the device does not show
   # up. Replug the Stream Deck or reboot after the first switch.
   services.udev.packages = [ opendeck ];
+
+  home-manager.users.rvo.xdg.autostart = {
+    enable = true;
+    entries = [
+      "${pkgs.makeDesktopItem {
+        name = "opendeck";
+        desktopName = "OpenDeck";
+        exec = "opendeck --hide";
+        noDisplay = true;
+      }}/share/applications/opendeck.desktop"
+    ];
+  };
 }
